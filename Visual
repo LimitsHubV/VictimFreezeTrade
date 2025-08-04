@@ -1,0 +1,218 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+
+-- GUI setup
+local gui = Instance.new("ScreenGui")
+gui.Name = "FreezeTradeScam"
+gui.ResetOnSpawn = false
+gui.Parent = PlayerGui
+
+-- Main frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 150)
+frame.Position = UDim2.new(0.5, -100, 0.5, -75)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+frame.Active = true
+
+-- Draggable function
+local function makeDraggable(dragFrame)
+	local dragging, dragInput, dragStart, startPos
+
+	dragFrame.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = dragFrame.Position
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input == dragInput or input.UserInputType == Enum.UserInputType.MouseMovement) then
+			local delta = input.Position - dragStart
+			dragFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X,
+				startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+end
+
+makeDraggable(frame)
+
+-- Frame styling
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+local frameStroke = Instance.new("UIStroke", frame)
+frameStroke.Color = Color3.fromRGB(0, 170, 255)
+frameStroke.Thickness = 2
+frameStroke.Transparency = 0.2
+
+-- Top bar
+local topBar = Instance.new("Frame", frame)
+topBar.Size = UDim2.new(1, 0, 0, 25)
+topBar.BackgroundColor3 = Color3.fromRGB(35, 45, 60)
+Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 12)
+
+-- Title
+local title = Instance.new("TextLabel", topBar)
+title.Size = UDim2.new(1, -30, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.Text = "⚡ SPEEDHUBX"
+title.TextColor3 = Color3.fromRGB(200, 230, 255)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextSize = 14
+
+-- Close button
+local closeButton = Instance.new("TextButton", topBar)
+closeButton.Size = UDim2.new(0, 30, 1, 0)
+closeButton.Position = UDim2.new(1, -30, 0, 0)
+closeButton.Text = "X"
+closeButton.BackgroundColor3 = Color3.fromRGB(200, 50, 60)
+closeButton.TextColor3 = Color3.new(1, 1, 1)
+closeButton.Font = Enum.Font.GothamBold
+closeButton.TextSize = 14
+closeButton.MouseButton1Click:Connect(function()
+	frame.Visible = false
+end)
+
+-- Username input
+local nameBox = Instance.new("TextBox", frame)
+nameBox.Size = UDim2.new(0.9, 0, 0, 20)
+nameBox.Position = UDim2.new(0.05, 0, 0, 30)
+nameBox.PlaceholderText = "Username"
+nameBox.Text = ""
+nameBox.Font = Enum.Font.Gotham
+nameBox.TextSize = 12
+nameBox.TextColor3 = Color3.new(1, 1, 1)
+nameBox.BackgroundColor3 = Color3.fromRGB(45, 55, 75)
+Instance.new("UICorner", nameBox).CornerRadius = UDim.new(0, 6)
+
+-- Avatar image
+local avatar = Instance.new("ImageLabel", frame)
+avatar.Size = UDim2.new(0, 30, 0, 30)
+avatar.Position = UDim2.new(0.05, 0, 0, 60)
+avatar.BackgroundTransparency = 1
+avatar.Image = "rbxasset://textures/ui/GuiImagePlaceholder.png"
+avatar.ScaleType = Enum.ScaleType.Fit
+Instance.new("UICorner", avatar).CornerRadius = UDim.new(1, 0)
+
+-- Fake username label
+local fakeName = Instance.new("TextLabel", frame)
+fakeName.Size = UDim2.new(0.6, 0, 0, 20)
+fakeName.Position = UDim2.new(0.4, 0, 0, 65)
+fakeName.BackgroundTransparency = 1
+fakeName.Text = "Username"
+fakeName.TextColor3 = Color3.fromRGB(255, 255, 255)
+fakeName.Font = Enum.Font.GothamBold
+fakeName.TextSize = 12
+fakeName.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Trade status label
+local statusLabel = Instance.new("TextLabel", frame)
+statusLabel.Size = UDim2.new(0.9, 0, 0, 15)
+statusLabel.Position = UDim2.new(0.05, 0, 0, 95)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "⏳ Waiting..."
+statusLabel.TextColor3 = Color3.fromRGB(0, 255, 255)
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 12
+
+-- Freeze button
+local freezeBtn = Instance.new("TextButton", frame)
+freezeBtn.Size = UDim2.new(0.9, 0, 0, 20)
+freezeBtn.Position = UDim2.new(0.05, 0, 0, 115)
+freezeBtn.Text = "❄️ Freeze"
+freezeBtn.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+freezeBtn.TextColor3 = Color3.new(1, 1, 1)
+freezeBtn.Font = Enum.Font.GothamBold
+freezeBtn.TextSize = 12
+Instance.new("UICorner", freezeBtn).CornerRadius = UDim.new(0, 6)
+
+-- Flash overlay
+local overlay = Instance.new("Frame", frame)
+overlay.Size = UDim2.new(1, 0, 1, 0)
+overlay.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+overlay.BackgroundTransparency = 1
+overlay.ZIndex = 5
+
+local freezeText = Instance.new("TextLabel", overlay)
+freezeText.Size = UDim2.new(1, 0, 0, 20)
+freezeText.Position = UDim2.new(0, 0, 1, -20)
+freezeText.Text = ""
+freezeText.TextColor3 = Color3.new(1, 1, 1)
+freezeText.Font = Enum.Font.GothamBlack
+freezeText.TextSize = 12
+freezeText.BackgroundTransparency = 1
+
+-- Avatar loader
+local function updateAvatar(name)
+	local success, user = pcall(function()
+		return Players:GetUserIdFromNameAsync(name)
+	end)
+	if success then
+		local thumb = Players:GetUserThumbnailAsync(user, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+		avatar.Image = thumb
+		fakeName.Text = name
+	else
+		avatar.Image = "rbxasset://textures/ui/GuiImagePlaceholder.png"
+		fakeName.Text = "Invalid User"
+	end
+end
+
+-- Flash effect
+local function flashOverlay()
+	for i = 1, 6 do
+		overlay.BackgroundTransparency = 0.2
+		wait(0.1)
+		overlay.BackgroundTransparency = 1
+		wait(0.1)
+	end
+end
+
+-- Freeze logic
+freezeBtn.MouseButton1Click:Connect(function()
+	local name = nameBox.Text
+	if name == "" then return end
+	updateAvatar(name)
+	statusLabel.Text = "⏳ Freezing in 3..."
+	wait(1)
+	statusLabel.Text = "⏳ Freezing in 2..."
+	wait(1)
+	statusLabel.Text = "⏳ Freezing in 1..."
+	wait(1)
+	statusLabel.Text = "✅ Ready to accept the trade"
+	flashOverlay()
+	wait(0.5)
+	overlay.BackgroundTransparency = 0.4
+	freezeText.Text = "🚫 "..name.." is now frozen!"
+	wait(0.5)
+	freezeBtn.Visible = false
+	nameBox.TextEditable = false
+end)
+
+-- Restore icon with custom image (replace asset ID)
+local restoreIcon = Instance.new("ImageButton")
+restoreIcon.Name = "RestoreButton"
+restoreIcon.Size = UDim2.new(0, 60, 0, 60)
+restoreIcon.Position = UDim2.new(0, 20, 0, 150)
+restoreIcon.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+restoreIcon.Image = "rbxassetid://YOUR_ASSET_ID" -- Replace this with your uploaded SpeedHubX image ID
+restoreIcon.ScaleType = Enum.ScaleType.Fit
+restoreIcon.Parent = gui
+restoreIcon.ZIndex = 10
+Instance.new("UICorner", restoreIcon).CornerRadius = UDim.new(1, 0)
+
+makeDraggable(restoreIcon)
+
+restoreIcon.MouseButton1Click:Connect(function()
+	frame.Visible = true
+end)
